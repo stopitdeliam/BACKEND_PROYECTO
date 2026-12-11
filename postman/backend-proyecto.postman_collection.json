@@ -823,6 +823,616 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Práctica (validaciones Zod)",
+      "item": [
+        {
+          "name": "1. Saludo válido (201)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/saludo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Dan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Saludo: 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Devuelve el mensaje\", () => pm.expect(pm.response.json().mensaje).to.include(\"Dan\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "1. Saludo con números (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/saludo",
+            "description": "Validación 1: el nombre solo acepta letras y espacios.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Dan123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza nombre: El nombre solo acepta letras y espacios (sin números ni símbolos)\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"nombre\", mensaje: \"El nombre solo acepta letras y espacios (sin números ni símbolos)\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "2. Sumar válido (201)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/sumar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"a\": 15,\n  \"b\": 27\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sumar: 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"15 + 27 = 42\", () => pm.expect(pm.response.json().resultado).to.eql(42));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "2. Sumar con una letra (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/sumar",
+            "description": "Validación 2: a y b solo aceptan números. Si escribes una letra, avisa que solo se permiten números.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"a\": \"abc\",\n  \"b\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza a: El campo a solo acepta números (no letras ni texto)\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"a\", mensaje: \"El campo a solo acepta números (no letras ni texto)\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "2. Sumar sin b (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/sumar",
+            "description": "Validación 2: si falta un campo, avisa que es obligatorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"a\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza b: El campo b es obligatorio\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"b\", mensaje: \"El campo b es obligatorio\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3. IMC válido (201)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/imc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 70,\n  \"altura\": 1.75\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"IMC: 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Categoría Normal\", () => pm.expect(pm.response.json().categoria).to.eql(\"Normal\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3. IMC con altura 3 m (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/imc",
+            "description": "Validación 3: peso de 1 a 500 kg y altura de 0.5 a 2.5 m.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 70,\n  \"altura\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza altura: La altura máxima es 2.5 m\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"altura\", mensaje: \"La altura máxima es 2.5 m\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "3. IMC con peso en letras (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/imc",
+            "description": "Validación 3: el peso solo acepta números.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": \"setenta\",\n  \"altura\": 1.75\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza peso: El campo peso solo acepta números (no letras ni texto)\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"peso\", mensaje: \"El campo peso solo acepta números (no letras ni texto)\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "4. Descuento válido (201)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/descuento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 250,\n  \"porcentaje\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Descuento: 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Precio final 200\", () => pm.expect(pm.response.json().precioFinal).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "4. Descuento de 150% (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/descuento",
+            "description": "Validación 4: precio no negativo y porcentaje entero de 0 a 100.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 100,\n  \"porcentaje\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza porcentaje: El porcentaje máximo es 100%\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"porcentaje\", mensaje: \"El porcentaje máximo es 100%\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "4. Descuento con decimales (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/descuento",
+            "description": "Validación 4: el porcentaje solo acepta números enteros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 100,\n  \"porcentaje\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza porcentaje: El porcentaje solo acepta números enteros (sin decimales)\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"porcentaje\", mensaje: \"El porcentaje solo acepta números enteros (sin decimales)\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "5. Promedio válido (201)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/promedio",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notas\": [\n    14,\n    16,\n    12,\n    18\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Promedio: 201\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Promedio 15\", () => pm.expect(pm.response.json().promedio).to.eql(15));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "5. Promedio con nota 25 (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/promedio",
+            "description": "Validación 5: de 1 a 20 notas, cada una entre 0 y 20.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notas\": [\n    15,\n    25\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza notas.1: La nota máxima es 20\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"notas.1\", mensaje: \"La nota máxima es 20\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "5. Promedio con una letra (400)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/practica/promedio",
+            "description": "Validación 5: cada nota solo acepta números.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notas\": [\n    14,\n    \"a\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datos inválidos: 400\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Zod rechaza notas.1: Cada nota solo acepta números (no letras ni texto)\", () => {",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+                  "  pm.expect(res.detalles[0]).to.eql({ campo: \"notas.1\", mensaje: \"Cada nota solo acepta números (no letras ni texto)\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ]
 }

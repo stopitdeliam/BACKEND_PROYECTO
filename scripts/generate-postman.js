@@ -233,6 +233,84 @@ for (const i of [0, 2]) {
   productos[i].request.header = [{ key: "Content-Type", value: "application/json" }];
 }
 
+// Práctica: cada POST se prueba con datos válidos (201) y con datos inválidos (400)
+// para mostrar las 5 validaciones Zod de src/schemas/practica.schema.js.
+const validacion = (campo, mensaje) => [
+  ...status(400, "Datos inválidos: 400"),
+  `pm.test(${JSON.stringify(`Zod rechaza ${campo}: ${mensaje}`)}, () => {`,
+  "  const res = pm.response.json();",
+  "  pm.expect(res.error).to.eql(\"Datos inválidos\");",
+  `  pm.expect(res.detalles[0]).to.eql({ campo: ${JSON.stringify(campo)}, mensaje: ${JSON.stringify(mensaje)} });`,
+  "});",
+];
+const practica = [
+  req("1. Saludo válido (201)", "POST", "/api/practica/saludo", {
+    body: { nombre: "Dan" },
+    tests: [...status(201, "Saludo: 201"), "pm.test(\"Devuelve el mensaje\", () => pm.expect(pm.response.json().mensaje).to.include(\"Dan\"));"],
+  }),
+  req("1. Saludo con números (400)", "POST", "/api/practica/saludo", {
+    description: "Validación 1: el nombre solo acepta letras y espacios.",
+    body: { nombre: "Dan123" },
+    tests: validacion("nombre", "El nombre solo acepta letras y espacios (sin números ni símbolos)"),
+  }),
+  req("2. Sumar válido (201)", "POST", "/api/practica/sumar", {
+    body: { a: 15, b: 27 },
+    tests: [...status(201, "Sumar: 201"), "pm.test(\"15 + 27 = 42\", () => pm.expect(pm.response.json().resultado).to.eql(42));"],
+  }),
+  req("2. Sumar con una letra (400)", "POST", "/api/practica/sumar", {
+    description: "Validación 2: a y b solo aceptan números. Si escribes una letra, avisa que solo se permiten números.",
+    body: { a: "abc", b: 2 },
+    tests: validacion("a", "El campo a solo acepta números (no letras ni texto)"),
+  }),
+  req("2. Sumar sin b (400)", "POST", "/api/practica/sumar", {
+    description: "Validación 2: si falta un campo, avisa que es obligatorio.",
+    body: { a: 5 },
+    tests: validacion("b", "El campo b es obligatorio"),
+  }),
+  req("3. IMC válido (201)", "POST", "/api/practica/imc", {
+    body: { peso: 70, altura: 1.75 },
+    tests: [...status(201, "IMC: 201"), "pm.test(\"Categoría Normal\", () => pm.expect(pm.response.json().categoria).to.eql(\"Normal\"));"],
+  }),
+  req("3. IMC con altura 3 m (400)", "POST", "/api/practica/imc", {
+    description: "Validación 3: peso de 1 a 500 kg y altura de 0.5 a 2.5 m.",
+    body: { peso: 70, altura: 3 },
+    tests: validacion("altura", "La altura máxima es 2.5 m"),
+  }),
+  req("3. IMC con peso en letras (400)", "POST", "/api/practica/imc", {
+    description: "Validación 3: el peso solo acepta números.",
+    body: { peso: "setenta", altura: 1.75 },
+    tests: validacion("peso", "El campo peso solo acepta números (no letras ni texto)"),
+  }),
+  req("4. Descuento válido (201)", "POST", "/api/practica/descuento", {
+    body: { precio: 250, porcentaje: 20 },
+    tests: [...status(201, "Descuento: 201"), "pm.test(\"Precio final 200\", () => pm.expect(pm.response.json().precioFinal).to.eql(200));"],
+  }),
+  req("4. Descuento de 150% (400)", "POST", "/api/practica/descuento", {
+    description: "Validación 4: precio no negativo y porcentaje entero de 0 a 100.",
+    body: { precio: 100, porcentaje: 150 },
+    tests: validacion("porcentaje", "El porcentaje máximo es 100%"),
+  }),
+  req("4. Descuento con decimales (400)", "POST", "/api/practica/descuento", {
+    description: "Validación 4: el porcentaje solo acepta números enteros.",
+    body: { precio: 100, porcentaje: 12.5 },
+    tests: validacion("porcentaje", "El porcentaje solo acepta números enteros (sin decimales)"),
+  }),
+  req("5. Promedio válido (201)", "POST", "/api/practica/promedio", {
+    body: { notas: [14, 16, 12, 18] },
+    tests: [...status(201, "Promedio: 201"), "pm.test(\"Promedio 15\", () => pm.expect(pm.response.json().promedio).to.eql(15));"],
+  }),
+  req("5. Promedio con nota 25 (400)", "POST", "/api/practica/promedio", {
+    description: "Validación 5: de 1 a 20 notas, cada una entre 0 y 20.",
+    body: { notas: [15, 25] },
+    tests: validacion("notas.1", "La nota máxima es 20"),
+  }),
+  req("5. Promedio con una letra (400)", "POST", "/api/practica/promedio", {
+    description: "Validación 5: cada nota solo acepta números.",
+    body: { notas: [14, "a"] },
+    tests: validacion("notas.1", "Cada nota solo acepta números (no letras ni texto)"),
+  }),
+];
+
 const collection = {
   info: {
     name: "Backend Proyecto API",
@@ -248,6 +326,7 @@ const collection = {
     { name: "Auth", item: auth },
     { name: "Categorías", item: categorias },
     { name: "Productos", item: productos },
+    { name: "Práctica (validaciones Zod)", item: practica },
   ],
 };
 

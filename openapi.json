@@ -9096,8 +9096,8 @@
                   "error": "Datos inválidos",
                   "detalles": [
                     {
-                      "campo": "nombre",
-                      "mensaje": "Solo letras y espacios"
+                      "campo": "a",
+                      "mensaje": "El campo a solo acepta números (no letras ni texto)"
                     }
                   ]
                 }
@@ -9158,8 +9158,8 @@
                   "error": "Datos inválidos",
                   "detalles": [
                     {
-                      "campo": "nombre",
-                      "mensaje": "Solo letras y espacios"
+                      "campo": "a",
+                      "mensaje": "El campo a solo acepta números (no letras ni texto)"
                     }
                   ]
                 }
@@ -9227,8 +9227,8 @@
                   "error": "Datos inválidos",
                   "detalles": [
                     {
-                      "campo": "nombre",
-                      "mensaje": "Solo letras y espacios"
+                      "campo": "a",
+                      "mensaje": "El campo a solo acepta números (no letras ni texto)"
                     }
                   ]
                 }
@@ -9293,8 +9293,8 @@
                   "error": "Datos inválidos",
                   "detalles": [
                     {
-                      "campo": "nombre",
-                      "mensaje": "Solo letras y espacios"
+                      "campo": "a",
+                      "mensaje": "El campo a solo acepta números (no letras ni texto)"
                     }
                   ]
                 }
@@ -9368,8 +9368,8 @@
                   "error": "Datos inválidos",
                   "detalles": [
                     {
-                      "campo": "nombre",
-                      "mensaje": "Solo letras y espacios"
+                      "campo": "a",
+                      "mensaje": "El campo a solo acepta números (no letras ni texto)"
                     }
                   ]
                 }

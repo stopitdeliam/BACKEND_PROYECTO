@@ -573,7 +573,7 @@ const practicaError = {
   description: "Datos inválidos (validación con Zod)",
   content: {
     "application/json": {
-      example: { error: "Datos inválidos", detalles: [{ campo: "nombre", mensaje: "Solo letras y espacios" }] },
+      example: { error: "Datos inválidos", detalles: [{ campo: "a", mensaje: "El campo a solo acepta números (no letras ni texto)" }] },
     },
   },
 };

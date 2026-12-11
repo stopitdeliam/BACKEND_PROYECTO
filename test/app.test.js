@@ -148,7 +148,7 @@ test("Swagger: toda ruta protegida tiene candado y documenta 401", () => {
 
 test("Postman: colección con los 9 tests mínimos y entornos sin tokens ni claves", () => {
   const requests = postmanCollection.item.flatMap((folder) => folder.item);
-  assert.deepEqual(postmanCollection.item.map((f) => f.name), ["Auth", "Categorías", "Productos"]);
+  assert.deepEqual(postmanCollection.item.map((f) => f.name), ["Auth", "Categorías", "Productos", "Práctica (validaciones Zod)"]);
   const tests = requests.flatMap((r) => r.event.filter((e) => e.listen === "test").flatMap((e) => e.script.exec)).join("\n");
   for (const code of [200, 201, 204, 400, 401, 403, 404]) assert.match(tests, new RegExp(`have.status\\(${code}\\)`));
   assert.match(tests, /pm.environment.set\("tokenUsuario"/);
@@ -192,10 +192,16 @@ test("las 5 validaciones del schema de práctica rechazan datos inválidos", asy
       body: JSON.stringify(body),
     });
   const casos = [
-    ["saludo", { nombre: "Dan123" }, "nombre", "Solo letras y espacios"],
-    ["sumar", { a: 5 }, "b", "b debe ser un número"],
+    ["saludo", { nombre: "Dan123" }, "nombre", "El nombre solo acepta letras y espacios (sin números ni símbolos)"],
+    ["saludo", { nombre: 123 }, "nombre", "El nombre solo acepta texto (no números)"],
+    ["saludo", {}, "nombre", "El nombre es obligatorio"],
+    ["sumar", { a: "abc", b: 2 }, "a", "El campo a solo acepta números (no letras ni texto)"],
+    ["sumar", { a: 5 }, "b", "El campo b es obligatorio"],
+    ["imc", { peso: "setenta", altura: 1.7 }, "peso", "El campo peso solo acepta números (no letras ni texto)"],
     ["imc", { peso: 70, altura: 3 }, "altura", "La altura máxima es 2.5 m"],
-    ["descuento", { precio: 100, porcentaje: 150 }, "porcentaje", "Máximo 100%"],
+    ["descuento", { precio: 100, porcentaje: 12.5 }, "porcentaje", "El porcentaje solo acepta números enteros (sin decimales)"],
+    ["descuento", { precio: 100, porcentaje: 150 }, "porcentaje", "El porcentaje máximo es 100%"],
+    ["promedio", { notas: [14, "a"] }, "notas.1", "Cada nota solo acepta números (no letras ni texto)"],
     ["promedio", { notas: [15, 25] }, "notas.1", "La nota máxima es 20"],
   ];
   for (const [ruta, body, campo, mensaje] of casos) {
