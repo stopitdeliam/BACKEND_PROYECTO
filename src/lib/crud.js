@@ -1,5 +1,9 @@
 const express = require("express");
-const { authorize, parseId } = require("../middlewares/auth");
+const auth = require("../middlewares/auth");
+const permitir = require("../middlewares/permitir");
+const { paginacion, meta } = require("./paginacion");
+
+const { parseId } = auth;
 const validar = require("../middlewares/validar");
 
 // Controlador CRUD genérico: cada tabla lo configura en su propio archivo.
@@ -27,8 +31,12 @@ function crearControlador({ client, modelo, etiqueta, decimales = [], ocultar = 
   return {
     async listar(req, res, next) {
       try {
-        const registros = await tabla().findMany({ orderBy: { id: "asc" } });
-        res.json(registros.map(salida));
+        const pag = paginacion(req.query);
+        const [registros, total] = await db().$transaction([
+          tabla().findMany({ skip: pag.skip, take: pag.limit, orderBy: { id: "asc" } }),
+          tabla().count(),
+        ]);
+        res.json({ data: registros.map(salida), meta: meta(pag, total) });
       } catch (error) { next(error); }
     },
     async obtener(req, res, next) {
@@ -63,7 +71,7 @@ function crearControlador({ client, modelo, etiqueta, decimales = [], ocultar = 
   };
 }
 
-// Todas las rutas exigen el token de administrador: estas tablas contienen datos personales y comerciales.
+// Todas las rutas exigen login y rol admin: estas tablas contienen datos personales y comerciales.
 function crearRutas(ctrl, { schema, patchSchema, nullables = [] }) {
   const router = express.Router();
   // PUT reemplaza el registro: los campos opcionales omitidos se restablecen a null.
@@ -72,7 +80,7 @@ function crearRutas(ctrl, { schema, patchSchema, nullables = [] }) {
     next();
   };
 
-  router.use(authorize);
+  router.use(auth, permitir("admin"));
   router.get("/", ctrl.listar);
   router.get("/:id", parseId, ctrl.obtener);
   router.post("/", validar(schema), ctrl.crear);

@@ -1,16 +1,19 @@
-const { createHash, timingSafeEqual } = require("node:crypto");
+const { verificarToken } = require("../lib/jwt");
 
-function authorize(req, res, next) {
-  const expected = process.env.PRODUCTOS_ADMIN_TOKEN;
-  if (!expected) {
-    return res.status(503).json({ error: "Las operaciones protegidas no están configuradas." });
+// 401 = no sé quién eres. Si el token es válido, deja el usuario en req.usuario.
+function auth(req, res, next) {
+  if (!process.env.JWT_SECRET) {
+    return res.status(503).json({ error: "La autenticación no está configurada (JWT_SECRET)." });
   }
   const match = /^Bearer ([^\s]+)$/i.exec(req.get("authorization") || "");
-  const digest = (value) => createHash("sha256").update(value).digest();
-  if (!match || !timingSafeEqual(digest(match[1]), digest(expected))) {
-    return res.status(401).json({ error: "Token de administrador inválido o ausente." });
+  if (!match) return res.status(401).json({ error: "Token ausente. Inicia sesión." });
+  try {
+    const { id, rol, correo } = verificarToken(match[1]);
+    req.usuario = { id, rol, correo };
+    next();
+  } catch {
+    return res.status(401).json({ error: "Token inválido o vencido." });
   }
-  next();
 }
 
 function parseId(req, res, next) {
@@ -22,4 +25,6 @@ function parseId(req, res, next) {
   next();
 }
 
-module.exports = { authorize, parseId };
+module.exports = auth;
+module.exports.auth = auth;
+module.exports.parseId = parseId;

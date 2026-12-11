@@ -1,19 +1,23 @@
-const { randomBytes, scrypt, timingSafeEqual } = require("node:crypto");
+const bcrypt = require("bcryptjs");
+const { scrypt, timingSafeEqual } = require("node:crypto");
 const { promisify } = require("node:util");
 
 const derivar = promisify(scrypt);
+const RONDAS = 10;
 
+// Las contraseñas nuevas se guardan con bcrypt.
 async function hashContrasena(contrasena) {
-  const sal = randomBytes(16);
-  const hash = await derivar(contrasena, sal, 64);
-  return `scrypt$${sal.toString("hex")}$${hash.toString("hex")}`;
+  return bcrypt.hash(contrasena, RONDAS);
 }
 
-async function verificarContrasena(contrasena, guardado) {
+// Acepta bcrypt y también los hashes scrypt de usuarios creados antes del cambio.
+async function verificarContrasena(contrasena, guardado = "") {
+  if (guardado.startsWith("$2")) return bcrypt.compare(contrasena, guardado);
   const [alg, sal, hash] = guardado.split("$");
   if (alg !== "scrypt" || !sal || !hash) return false;
   const calculado = await derivar(contrasena, Buffer.from(sal, "hex"), 64);
-  return timingSafeEqual(calculado, Buffer.from(hash, "hex"));
+  const esperado = Buffer.from(hash, "hex");
+  return calculado.length === esperado.length && timingSafeEqual(calculado, esperado);
 }
 
 module.exports = { hashContrasena, verificarContrasena };

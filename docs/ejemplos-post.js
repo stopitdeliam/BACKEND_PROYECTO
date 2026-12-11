@@ -1,18 +1,18 @@
-// Ejemplos de POST (5 por tabla). Los ids de relación (usuarioId, ventaId, productoId, recepcionId)
-// deben existir en la base: crea primero usuarios, productos, ventas y recepciones.
+// Ejemplos de POST (5 por tabla). Los ids de relación (categoriaId, usuarioId, ventaId, productoId, recepcionId)
+// deben existir en la base: crea primero categorías, usuarios, productos, ventas y recepciones.
 module.exports = {
   productos: [
-    { nombre: "Parlante JBL Go 3", precio: 159.9, stock: 12, fecha: "2026-12-03T10:00:00" },
-    { nombre: "Mouse inalámbrico", precio: 49.9, stock: 30, fecha: "2026-12-03T10:05:00", marca: "Logitech", categoria: "Accesorios" },
+    { nombre: "Parlante JBL Go 3", precio: 159.9, stock: 12, fecha: "2026-12-03T10:00:00", categoriaId: 1 },
+    { nombre: "Mouse inalámbrico", precio: 49.9, stock: 30, fecha: "2026-12-03T10:05:00", marca: "Logitech", categoriaId: 2 },
     { nombre: "Teclado mecánico", precio: 219, stock: 8, fecha: "2026-12-03T10:10:00", marca: "Redragon", presentacion: "60%" },
-    { nombre: "Audífonos Bluetooth", precio: 129.5, stock: 15, fecha: "2026-12-03T10:15:00", categoria: "Audio" },
+    { nombre: "Audífonos Bluetooth", precio: 129.5, stock: 15, fecha: "2026-12-03T10:15:00", categoriaId: 1 },
     { nombre: "Cargador USB-C 30W", precio: 59.9, fecha: "2026-12-03T10:20:00" },
   ],
   usuarios: [
-    { nombre: "Ana Torres", correo: "ana.torres@correo.com", contrasena: "ClaveSegura123", rol: "cliente" },
-    { nombre: "Luis Ramos", correo: "luis.ramos@correo.com", contrasena: "ClaveSegura124", rol: "cliente" },
-    { nombre: "María Quispe", correo: "maria.quispe@correo.com", contrasena: "ClaveSegura125", rol: "cliente" },
-    { nombre: "Carlos Mendoza", correo: "carlos.mendoza@correo.com", contrasena: "ClaveSegura126", rol: "cliente" },
+    { nombre: "Ana Torres", correo: "ana.torres@correo.com", contrasena: "ClaveSegura123", rol: "usuario" },
+    { nombre: "Luis Ramos", correo: "luis.ramos@correo.com", contrasena: "ClaveSegura124", rol: "usuario" },
+    { nombre: "María Quispe", correo: "maria.quispe@correo.com", contrasena: "ClaveSegura125", rol: "usuario" },
+    { nombre: "Carlos Mendoza", correo: "carlos.mendoza@correo.com", contrasena: "ClaveSegura126", rol: "usuario" },
     { nombre: "Admin Tienda", correo: "admin@tienda.com", contrasena: "AdminSegura127", rol: "admin" },
   ],
   ventas: [

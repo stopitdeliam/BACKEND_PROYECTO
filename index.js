@@ -3,7 +3,10 @@ require("dotenv/config");
 const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./openapi");
+const authRouter = require("./src/routes/auth.routes");
+const categoriasRouter = require("./src/routes/categorias.routes");
 const productosRouter = require("./src/routes/productos.routes");
+const practicaRouter = require("./src/routes/practica.routes");
 const rutas = [
   ["/api/usuarios", "./src/routes/usuarios.routes"],
   ["/api/ventas", "./src/routes/ventas.routes"],
@@ -18,7 +21,10 @@ const PORT = process.env.PORT || 3000;
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 app.use(express.json());
+app.use("/api/auth", authRouter());
+app.use("/api/categorias", categoriasRouter());
 app.use("/api/productos", productosRouter());
+app.use("/api/practica", practicaRouter());
 for (const [ruta, modulo] of rutas) app.use(ruta, require(modulo)());
 
 app.get("/", (req, res) => {

@@ -20,9 +20,15 @@ async function main() {
     select: { nombre: true },
   });
   const existingNames = new Set(existingProducts.map(({ nombre }) => nombre));
+  // Relación 1:N: crea las categorías que falten y guarda su id en cada producto.
+  const categoriaIds = {};
+  for (const nombre of new Set(products.map((p) => p.categoria))) {
+    const cat = await prisma.categoria.upsert({ where: { nombre }, update: {}, create: { nombre } });
+    categoriaIds[nombre] = cat.id;
+  }
   const missingProducts = products
     .filter(({ nombre }) => !existingNames.has(nombre))
-    .map((product) => ({ ...product, fecha: new Date() }));
+    .map(({ categoria, ...product }) => ({ ...product, categoriaId: categoriaIds[categoria], fecha: new Date() }));
 
   if (missingProducts.length > 0) {
     await prisma.producto.createMany({ data: missingProducts });

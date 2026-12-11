@@ -7,7 +7,11 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "build": "prisma generate --config prisma7.config.ts && prisma migrate deploy --config prisma7.config.ts",
-    "test": "node --test"
+    "postman:generate": "node scripts/generate-postman.js",
+    "test": "node --test",
+    "migrate": "prisma migrate deploy --config prisma7.config.ts",
+    "seed": "node seed.js",
+    "seed:5": "node scripts/seed-5-productos.js"
   },
   "keywords": [],
   "author": "",
@@ -16,13 +20,18 @@
   "dependencies": {
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.2",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.2",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

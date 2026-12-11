@@ -11,16 +11,23 @@ model Usuario {
   nombre         String
   correo         String        @unique
   contrasenaHash String
-  rol            String
+  rol            String        @default("usuario")
   ventas         Venta[]
   carrito        CarritoItem[]
+}
+
+model Categoria {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique
+  productos Producto[]
 }
 
 model Producto {
   id                Int                @id @default(autoincrement())
   nombre            String
   marca             String?
-  categoria         String?
+  categoriaId       Int?
+  categoria         Categoria?         @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   presentacion      String?
   precio            Decimal?           @db.Decimal(12, 2)
   stock             Int                @default(0)

@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { idRef } = require("./comunes");
 
 const texto = z.string().trim().min(1, "No puede estar vacío").max(255, "Máximo 255 caracteres").nullable();
 const entero = z.number({ error: "Debe ser un número" }).int("Debe ser un entero").min(0, "No puede ser negativo").max(2147483647, "Valor demasiado grande");
@@ -6,7 +7,8 @@ const entero = z.number({ error: "Debe ser un número" }).int("Debe ser un enter
 const base = z.object({
   nombre: z.string({ error: "El nombre es obligatorio" }).trim().min(3, "Mínimo 3 caracteres").max(255, "Máximo 255 caracteres"),
   marca: texto,
-  categoria: texto,
+  // Llave foránea de la relación 1:N con Categoria. null = sin categoría.
+  categoriaId: idRef.nullable(),
   presentacion: texto,
   precio: z
     .number({ error: "Debe ser un número" })
@@ -32,7 +34,7 @@ const base = z.object({
 // Los campos opcionales omitidos en POST/PUT no se envían a Prisma (undefined); stock vale 0 por defecto.
 const productoSchema = base.extend({
   marca: texto.optional(),
-  categoria: texto.optional(),
+  categoriaId: idRef.nullable().optional(),
   presentacion: texto.optional(),
   imagen: texto.optional(),
   vendidos: entero.optional(),

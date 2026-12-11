@@ -1,14 +1,15 @@
+const { tokens, transaction } = require("./helpers");
 const assert = require("node:assert/strict");
 const { before, after, test } = require("node:test");
 const express = require("express");
 
-const TOKEN = "test-only-token";
-const previousToken = process.env.PRODUCTOS_ADMIN_TOKEN;
+const TOKEN = tokens.admin;
 const calls = [];
 
 function fakeModel(nombre) {
   return {
     findMany: async () => [{ id: 1 }],
+    count: async () => 1,
     findUnique: async ({ where }) => (where.id === 1 ? { id: 1, nombre, contrasenaHash: "secreto", total: "248.00" } : null),
     create: async ({ data }) => { calls.push([nombre, "create", data]); return { id: 5, ...data }; },
     update: async ({ where, data }) => {
@@ -24,7 +25,7 @@ function fakeModel(nombre) {
     },
   };
 }
-const db = new Proxy({}, { get: (_, modelo) => fakeModel(modelo) });
+const db = new Proxy({}, { get: (_, modelo) => (modelo === "$transaction" ? transaction : fakeModel(modelo)) });
 
 const recursos = [
   ["usuarios", { nombre: "Ana Torres", correo: "ANA@correo.com", contrasena: "ClaveSegura123", rol: "cliente" }],
@@ -40,7 +41,6 @@ let server;
 let base;
 
 before(async () => {
-  process.env.PRODUCTOS_ADMIN_TOKEN = TOKEN;
   const app = express();
   app.use(express.json());
   for (const [ruta] of recursos) {
@@ -52,8 +52,6 @@ before(async () => {
 });
 
 after(async () => {
-  if (previousToken === undefined) delete process.env.PRODUCTOS_ADMIN_TOKEN;
-  else process.env.PRODUCTOS_ADMIN_TOKEN = previousToken;
   await new Promise((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
 });
 
@@ -65,9 +63,13 @@ const request = (ruta, path, method, data, token = TOKEN) =>
   });
 
 for (const [ruta, valido] of recursos) {
-  test(`/api/${ruta}: token, validación y códigos HTTP`, async () => {
+  test(`/api/${ruta}: solo admin, validación y códigos HTTP`, async () => {
     assert.equal((await request(ruta, "", "GET", undefined, "")).status, 401);
-    assert.equal((await request(ruta, "", "GET")).status, 200);
+    assert.equal((await request(ruta, "", "GET", undefined, tokens.usuario)).status, 403);
+    assert.equal((await request(ruta, "", "POST", valido, tokens.usuario)).status, 403);
+    const lista = await request(ruta, "", "GET");
+    assert.equal(lista.status, 200);
+    assert.deepEqual((await lista.json()).meta, { page: 1, limit: 10, total: 1, totalPages: 1 });
     assert.equal((await request(ruta, "/1", "GET")).status, 200);
     assert.equal((await request(ruta, "/2", "GET")).status, 404);
     assert.equal((await request(ruta, "/abc", "GET")).status, 400);
@@ -96,7 +98,7 @@ test("usuarios: la contraseña se guarda con hash y no se devuelve", async () =>
   assert.equal(cuerpo.contrasenaHash, undefined);
   assert.equal(cuerpo.contrasena, undefined);
   const guardado = calls.findLast((c) => c[1] === "create" && c[0] === "usuario")[2];
-  assert.match(guardado.contrasenaHash, /^scrypt\$[0-9a-f]+\$[0-9a-f]+$/);
+  assert.match(guardado.contrasenaHash, /^\$2[aby]\$10\$/);
   assert.equal(guardado.correo, "ana@correo.com");
   assert.equal(guardado.contrasena, undefined);
   assert.equal((await (await request("usuarios", "/1", "GET")).json()).contrasenaHash, undefined);
