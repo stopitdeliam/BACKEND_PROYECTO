@@ -63,8 +63,8 @@ No existe un endpoint para volverse admin a propósito: los permisos altos se as
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
-| admin | `(completa)` | se entrega en Blackboard |
-| usuario | `(completa)` | se entrega en Blackboard |
+| admin | `admin@backend.com` | se entrega en Blackboard |
+| usuario | `usuario@backend.com` | se entrega en Blackboard |
 
 ## Endpoints principales
 
