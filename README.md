@@ -1,6 +1,6 @@
 # Backend Proyecto API
 
-API REST de una tienda (perfumes y accesorios) hecha con **Node.js, Express 5, Prisma 7 y PostgreSQL en Neon**. Proyecto final del curso Backend Developer Web.
+API REST de una tienda (perfumes y accesorios) hecha con **Node.js, Express 5, Prisma 7 y PostgreSQL en Neon**. Proyecto final del curso Backend Developer Web
 
 - **Documentación (Swagger):** https://backend-proyecto-3qa9.onrender.com/api-docs
 - **Repositorio:** https://github.com/stopitdeliam/BACKEND_PROYECTO
